@@ -51,6 +51,16 @@ pre {
   padding-right: 4.5rem;
 }
 
+.highlight {
+  background: #1b2c3a;
+  border: 2px solid #f5b841;
+  box-shadow: 0 0 0 4px rgba(245, 184, 65, 0.15), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.highlight code {
+  font-size: 1.05rem;
+}
+
 .copy-btn {
   position: absolute;
   top: 0.6rem;
