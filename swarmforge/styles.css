@@ -95,6 +95,8 @@ a:hover {
 }
 
 .footer {
+  display: flex;
+  justify-content: space-between;
   margin: 3rem 0 0;
   color: #698296;
   font-size: 0.75rem;
