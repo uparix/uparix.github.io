@@ -1,5 +1,6 @@
 #!/bin/sh
-# Installs swarmforge.py into the current directory (or $HERDR_INSTALL_DIR),
+# Installs swarmforge into the current directory (or $HERDR_INSTALL_DIR): the native
+# binary on Linux x86_64 and macOS arm64, otherwise swarmforge.py,
 # plus the agent definitions, rules, skills and settings under .claude/ next to it
 # unless they already exist.
 #
@@ -7,7 +8,7 @@
 
 set -eu
 
-REPO_RAW_URL="https://raw.githubusercontent.com/uparix/uparix.github.io/main/swarmforge/swarmforge.py"
+RAW_BASE="https://raw.githubusercontent.com/uparix/uparix.github.io/main/swarmforge"
 AGENTS_API_URL="https://api.github.com/repos/uparix/uparix.github.io/contents/swarmforge/.claude/agents"
 AGENTS_RAW_BASE="https://raw.githubusercontent.com/uparix/uparix.github.io/main/swarmforge/.claude/agents"
 RULES_API_URL="https://api.github.com/repos/uparix/uparix.github.io/contents/swarmforge/.claude/rules"
@@ -16,7 +17,6 @@ SKILLS_TREE_URL="https://api.github.com/repos/uparix/uparix.github.io/git/trees/
 SKILLS_RAW_BASE="https://raw.githubusercontent.com/uparix/uparix.github.io/main/swarmforge/.claude/skills"
 SETTINGS_RAW_URL="https://raw.githubusercontent.com/uparix/uparix.github.io/main/swarmforge/.claude/settings.json"
 INSTALL_DIR="${HERDR_INSTALL_DIR:-$PWD}"
-INSTALL_PATH="$INSTALL_DIR/swarmforge.py"
 AGENTS_DIR="$INSTALL_DIR/.claude/agents"
 RULES_DIR="$INSTALL_DIR/.claude/rules"
 SKILLS_DIR="$INSTALL_DIR/.claude/skills"
@@ -41,11 +41,19 @@ fetch() {
     fi
 }
 
+# The binaries are built for exactly these platforms; anything else uses the Python script.
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64)        SOURCE_NAME="swarmforge-linux"; INSTALL_NAME="swarmforge" ;;
+    Darwin-arm64)        SOURCE_NAME="swarmforge-macOS"; INSTALL_NAME="swarmforge" ;;
+    *)                   SOURCE_NAME="swarmforge.py";    INSTALL_NAME="swarmforge.py" ;;
+esac
+INSTALL_PATH="$INSTALL_DIR/$INSTALL_NAME"
+
 mkdir -p "$INSTALL_DIR"
-fetch "$REPO_RAW_URL" "$INSTALL_PATH"
+fetch "$RAW_BASE/$SOURCE_NAME" "$INSTALL_PATH"
 chmod +x "$INSTALL_PATH"
 
-echo "Installed swarmforge.py to $INSTALL_PATH"
+echo "Installed $SOURCE_NAME to $INSTALL_PATH"
 
 if [ ! -d "$AGENTS_DIR" ]; then
     mkdir -p "$AGENTS_DIR"
